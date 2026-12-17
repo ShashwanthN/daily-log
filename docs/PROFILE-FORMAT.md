@@ -144,7 +144,7 @@ Values are destination labels for those statuses (for example `"Completed": "Don
 - `label`: whitespace-collapsed, capped at 40 characters; defaults to the key when empty.
 - `options`: optional; choice field when non-empty. Options are whitespace-collapsed, blanks removed, de-duplicated case-insensitively, each capped at 80 characters, and capped at `maxOptions` = **12**.
 - `defaultValue`: optional; must match an option for choice fields, otherwise blanked. Free-text defaults are collapsed and capped at 80 characters.
-- `id`: a UUID. Exported `CustomFieldDef` objects include their `id`; it is optional in hand-written files (a new UUID is generated when absent) and preserved when present. It identifies the field only inside its profile; it is not a profile identifier.
+- No `id`: files never carry field ids. An `id` in a hand-written file is ignored; a fresh one is generated on import.
 
 If sanitizing drops or changes the number of fields, import adds a warning ("Some custom fields were dropped because they were invalid or over the limit of 3.").
 
@@ -224,7 +224,7 @@ The confirmation sheet (`Views/Destinations/ProfileImportSheet.swift`) is the tr
 - Destination-irrelevant config: `baseURL`, `apiPrefix`, and `webURL` are only exported for API profiles; `webhook` only for webhook profiles; `localFile` only for local-file profiles.
 - Sensitive header **values** (blanked as described above; the names are kept so the importer knows what to fill in).
 
-Note: exported custom-field objects do include their own `CustomFieldDef.id` UUID (see [Custom fields](#custom-fields)). That identifier is not a profile identifier and is not a credential, but it is present in v1 files.
+Exported files contain no internal identifiers of any kind: no profile IDs and no custom-field IDs. Local-files profiles also export no auth or headers (they have none).
 
 ## Example: Daily Log API profile
 
@@ -244,7 +244,6 @@ Note: exported custom-field objects do include their own `CustomFieldDef.id` UUI
       "customFields" : [
         {
           "defaultValue" : "Internal",
-          "id" : "11111111-1111-1111-1111-111111111111",
           "key" : "category",
           "label" : "Category",
           "options" : [
@@ -254,7 +253,6 @@ Note: exported custom-field objects do include their own `CustomFieldDef.id` UUI
         },
         {
           "defaultValue" : "",
-          "id" : "22222222-2222-2222-2222-222222222222",
           "key" : "tags",
           "label" : "Tags",
           "options" : [
@@ -304,7 +302,6 @@ The `Authorization` header value was blanked on export; `X-Org` is non-sensitive
       "customFields" : [
         {
           "defaultValue" : "",
-          "id" : "33333333-3333-3333-3333-333333333333",
           "key" : "category",
           "label" : "Category",
           "options" : [

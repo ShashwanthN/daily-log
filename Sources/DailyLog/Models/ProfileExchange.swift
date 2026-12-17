@@ -31,6 +31,41 @@ struct SharedHeader: Codable, Equatable {
     var enabled: Bool = true
 }
 
+/// A custom field as written to a profile file: no internal id.
+struct SharedCustomField: Codable, Equatable {
+    var key: String
+    var label: String
+    var options: [String]
+    var defaultValue: String
+
+    init(key: String, label: String, options: [String] = [], defaultValue: String = "") {
+        self.key = key
+        self.label = label
+        self.options = options
+        self.defaultValue = defaultValue
+    }
+
+    init(_ field: CustomFieldDef) {
+        self.init(key: field.key, label: field.label, options: field.options, defaultValue: field.defaultValue)
+    }
+
+    var definition: CustomFieldDef {
+        CustomFieldDef(key: key, label: label, options: options, defaultValue: defaultValue)
+    }
+
+    private enum CodingKeys: String, CodingKey { case key, label, options, defaultValue }
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let key = try c.decode(String.self, forKey: .key)
+        self.init(
+            key: key,
+            label: try c.decodeIfPresent(String.self, forKey: .label) ?? key,
+            options: try c.decodeIfPresent([String].self, forKey: .options) ?? [],
+            defaultValue: try c.decodeIfPresent(String.self, forKey: .defaultValue) ?? ""
+        )
+    }
+}
+
 struct SharedProfile: Codable, Equatable {
     var name: String
     var destination: String
@@ -43,7 +78,7 @@ struct SharedProfile: Codable, Equatable {
     var webhook: WebhookConfig?
     var localFile: LocalFileConfig?
     var statusMapping: [String: String]
-    var customFields: [CustomFieldDef]
+    var customFields: [SharedCustomField]
 }
 
 enum ProfileExchangeError: LocalizedError, Equatable {
@@ -158,6 +193,7 @@ enum ProfileExchange {
         }
 
         let usesServer = profile.destinationKind == .standardAPI
+        let isLocal = profile.destinationKind == .localFile
         return SharedProfile(
             name: profile.name,
             destination: profile.destinationKind.rawValue,
@@ -165,12 +201,12 @@ enum ProfileExchange {
             baseURL: usesServer ? profile.baseURL : nil,
             apiPrefix: usesServer ? profile.apiPrefix : nil,
             webURL: usesServer ? profile.webURL : nil,
-            auth: auth,
-            headers: headers,
+            auth: isLocal ? SharedAuth(mode: "none") : auth,
+            headers: isLocal ? [] : headers,
             webhook: profile.destinationKind == .webhook ? profile.webhook : nil,
             localFile: local,
             statusMapping: statusLabels,
-            customFields: profile.customFields
+            customFields: profile.customFields.map(SharedCustomField.init)
         )
     }
 
@@ -324,7 +360,7 @@ enum ProfileExchange {
         }
         profile.statusMapping = StatusMapping(labels: labels)
 
-        let sanitizedFields = CustomFieldDef.sanitized(shared.customFields)
+        let sanitizedFields = CustomFieldDef.sanitized(shared.customFields.map(\.definition))
         if sanitizedFields.count != shared.customFields.count {
             warnings.append("Some custom fields were dropped because they were invalid or over the limit of \(CustomFieldDef.maxCount).")
         }
@@ -399,7 +435,7 @@ extension SharedProfile {
             webhook: try c.decodeIfPresent(WebhookConfig.self, forKey: .webhook),
             localFile: try c.decodeIfPresent(LocalFileConfig.self, forKey: .localFile),
             statusMapping: try c.decodeIfPresent([String: String].self, forKey: .statusMapping) ?? [:],
-            customFields: try c.decodeIfPresent([CustomFieldDef].self, forKey: .customFields) ?? []
+            customFields: try c.decodeIfPresent([SharedCustomField].self, forKey: .customFields) ?? []
         )
     }
 }

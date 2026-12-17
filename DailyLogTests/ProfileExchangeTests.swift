@@ -89,6 +89,22 @@ struct ProfileExchangeTests {
         #expect(!importedLocal.needsCredential)
     }
 
+    @Test("exported files carry no internal ids, and local-files exports carry no auth or headers")
+    func noIdsAndNoLocalAuth() throws {
+        let text = String(decoding: try ProfileExchange.encode(ProfileExchange.export([apiProfile()], homeDirectory: home)), as: UTF8.self)
+        #expect(!text.contains("\"id\""))
+        let field = apiProfile().customFields[0]
+        #expect(!text.contains(field.id.uuidString))
+
+        var local = apiProfile()
+        local.destinationKind = .localFile
+        local.localFile.folderPath = "/Users/tester/Logs"
+        let shared = ProfileExchange.shared(local, homeDirectory: home)
+        #expect(shared.auth.mode == "none")
+        #expect(shared.headers.isEmpty)
+        #expect(shared.baseURL == nil)
+    }
+
     @Test("duplicate names get a numeric suffix and a warning")
     func uniqueNames() throws {
         let preview = try roundTrip([apiProfile(), apiProfile()], existing: ["acme prod"])

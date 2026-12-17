@@ -366,6 +366,5 @@ Custom fields flow through the on-device extraction schema and prompt in `Organi
 - Recipients get the setup without secrets, must enter their own credential, and must review where each profile sends before confirming. Imported profiles keep their own Keychain accounts because profile IDs are fresh; duplicate names are suffixed.
 - The sensitive-header heuristic is name-substring based: it can blank harmless headers (for example names containing `key` or `auth`) and cannot detect secrets in non-matching header names, URLs/query strings, webhook templates, project names, or folder paths. Exporters must inspect files before sharing (the save panel message says so), and importers fill in any blanked values.
 - Importing cannot activate, send, or write Keychain without confirmation; no auto-connect happens, and no network request is made during preview/import.
-- Known gap: exported `CustomFieldDef` objects include their own `id` UUID (from `Codable`), even though profile IDs are never exported; this does not leak a credential or profile identity but does carry a non-secret identifier in v1 files.
 
-**Open:** Registering the `.dailylog` document type in `Info.plist` for double-click/Open With; a `dailylog://` import link; managed/MDM default profiles; signed profile files; stripping `CustomFieldDef.id` from exported custom fields.
+**Open:** Registering the `.dailylog` document type in `Info.plist` for double-click/Open With; a `dailylog://` import link; managed/MDM default profiles; signed profile files.
