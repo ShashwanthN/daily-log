@@ -321,6 +321,11 @@ private struct ConnectionsSettingsTab: View {
     @State private var testToken = 0
     @State private var showingDeleteConfirmation = false
     @State private var previousAuthMode: AuthMode?
+    @State private var importPreview: ImportPreview?
+    @State private var showingImportSheet = false
+    @State private var importError: String?
+    @State private var importHint: String?
+    @State private var isDropTargeted = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -380,6 +385,43 @@ private struct ConnectionsSettingsTab: View {
         } message: {
             Text(deleteConfirmationMessage)
         }
+        .sheet(isPresented: $showingImportSheet) {
+            if let preview = importPreview {
+                ProfileImportSheet(
+                    preview: preview,
+                    onCancel: { showingImportSheet = false },
+                    onImport: { imported in
+                        showingImportSheet = false
+                        importProfiles(imported)
+                    }
+                )
+                .background(GalleryTheme.canvas)
+                .presentationBackground(GalleryTheme.canvas)
+            }
+        }
+        .alert("Couldn't Import Profiles", isPresented: importErrorPresented) {
+            Button("OK", role: .cancel) { importError = nil }
+        } message: {
+            Text(importError ?? "")
+        }
+        .overlay {
+            if isDropTargeted {
+                Rectangle()
+                    .strokeBorder(GalleryTheme.accent, lineWidth: 1)
+                    .allowsHitTesting(false)
+            }
+        }
+        .dropDestination(for: URL.self) { urls, _ in
+            guard let url = urls.first else { return false }
+            return handleDrop(url)
+        } isTargeted: { isDropTargeted = $0 }
+    }
+
+    private var importErrorPresented: Binding<Bool> {
+        Binding(
+            get: { importError != nil },
+            set: { if !$0 { importError = nil } }
+        )
     }
 
     private var deleteConfirmationMessage: String {
@@ -425,12 +467,18 @@ private struct ConnectionsSettingsTab: View {
                 .padding(.bottom, 7)
             }
 
-            HStack(spacing: 16) {
+            HStack(spacing: 14) {
                 profileAction("+ New") { startNewProfile() }
                     .help("Add a Standard profile")
                 profileAction("+ Experiment") { startExperimentPreset() }
                     .help("Add an Experiment profile")
                 Spacer(minLength: 8)
+                profileAction("Import…") { importFile() }
+                    .help("Import profiles from a .dailylog or .json file")
+                profileAction("Export…", disabled: selectedSavedProfile == nil) { exportSelectedProfile() }
+                    .help("Export the selected profile without credentials")
+                profileAction("Export All…", disabled: store.profiles.isEmpty) { exportAllProfiles() }
+                    .help("Export all profiles without credentials")
                 Button {
                     showingDeleteConfirmation = true
                 } label: {
@@ -488,14 +536,15 @@ private struct ConnectionsSettingsTab: View {
         return isSelected ? GalleryTheme.ink : GalleryTheme.mutedInk
     }
 
-    private func profileAction(_ title: String, action: @escaping () -> Void) -> some View {
+    private func profileAction(_ title: String, disabled: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
                 .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(GalleryTheme.ink)
+                .foregroundStyle(disabled ? GalleryTheme.mutedInk : GalleryTheme.ink)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .disabled(disabled)
     }
 
     private func profileTitle(_ profile: ServerProfile) -> String {
@@ -848,6 +897,15 @@ private struct ConnectionsSettingsTab: View {
                 testBanner
             }
 
+            if let importHint {
+                Text(importHint)
+                    .font(.system(size: 10.5, weight: .medium))
+                    .foregroundStyle(GalleryTheme.accentText)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .help(importHint)
+            }
+
             if let reason = blockingIssues.first {
                 Text(reason)
                     .font(.system(size: 10.5))
@@ -983,6 +1041,11 @@ private struct ConnectionsSettingsTab: View {
 
     private var canDelete: Bool {
         store.profiles.contains { $0.id == draft.id }
+    }
+
+    private var selectedSavedProfile: ServerProfile? {
+        guard !isNew else { return nil }
+        return store.profiles.first { $0.id == draft.id }
     }
 
     private var canSave: Bool {
@@ -1185,6 +1248,7 @@ private struct ConnectionsSettingsTab: View {
         credential = ""
         showCredential = false
         previousAuthMode = nil
+        importHint = nil
     }
 
     private func refreshSavedCredential(for profile: ServerProfile) {
@@ -1241,6 +1305,7 @@ private struct ConnectionsSettingsTab: View {
             testOutcome = .failure("Enter a credential before testing the connection.")
             return
         }
+        importHint = nil
 
         testToken += 1
         let token = testToken
@@ -1277,6 +1342,7 @@ private struct ConnectionsSettingsTab: View {
             credential = ""
             showCredential = false
             isNew = false
+            importHint = nil
             if let saved = store.profiles.first(where: { $0.id == profile.id }) {
                 draft = saved
                 refreshSavedCredential(for: saved)
@@ -1331,6 +1397,54 @@ private struct ConnectionsSettingsTab: View {
             loadDraft(next)
         } else {
             startNewProfile()
+        }
+    }
+
+    private func exportSelectedProfile() {
+        guard let profile = selectedSavedProfile else { return }
+        ProfileFilePanels.exportProfiles([profile])
+    }
+
+    private func exportAllProfiles() {
+        ProfileFilePanels.exportProfiles(store.profiles)
+    }
+
+    private func importFile() {
+        guard let data = ProfileFilePanels.chooseProfileFile() else { return }
+        beginImport(data: data)
+    }
+
+    private func handleDrop(_ url: URL) -> Bool {
+        do {
+            let data = try ProfileFilePanels.readProfileData(from: url)
+            beginImport(data: data)
+            return true
+        } catch {
+            importError = error.localizedDescription
+            return false
+        }
+    }
+
+    private func beginImport(data: Data) {
+        do {
+            importPreview = try ProfileExchange.preview(data: data, existingNames: store.profiles.map(\.name))
+            showingImportSheet = true
+        } catch {
+            importError = error.localizedDescription
+        }
+    }
+
+    private func importProfiles(_ imported: [ImportedProfile]) {
+        guard let first = imported.first else { return }
+        let hadProfiles = !store.profiles.isEmpty
+        importHint = nil
+        Task {
+            for (index, item) in imported.enumerated() {
+                await store.saveProfile(item.profile, credential: nil, makeActive: !hadProfiles && index == 0)
+            }
+            let savedFirst = store.profiles.first { $0.id == first.profile.id } ?? first.profile
+            loadDraft(savedFirst)
+            importHint = ProfileImportSummary.followUpHint(for: first)
         }
     }
 }

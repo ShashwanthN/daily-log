@@ -48,6 +48,10 @@ struct ConnectionSetupView: View {
     @State private var testState: TestState = .idle
     @State private var isConnecting = false
     @State private var contentHeight: CGFloat = 0
+    @State private var importPreview: ImportPreview?
+    @State private var showingImportSheet = false
+    @State private var importError: String?
+    @State private var importHint: String?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -102,6 +106,32 @@ struct ConnectionSetupView: View {
                 testState = .idle
             }
         }
+        .sheet(isPresented: $showingImportSheet) {
+            if let preview = importPreview {
+                ProfileImportSheet(
+                    preview: preview,
+                    onCancel: { showingImportSheet = false },
+                    onImport: { imported in
+                        showingImportSheet = false
+                        importProfiles(imported)
+                    }
+                )
+                .background(GalleryTheme.canvas)
+                .presentationBackground(GalleryTheme.canvas)
+            }
+        }
+        .alert("Couldn't Import Profiles", isPresented: importErrorPresented) {
+            Button("OK", role: .cancel) { importError = nil }
+        } message: {
+            Text(importError ?? "")
+        }
+    }
+
+    private var importErrorPresented: Binding<Bool> {
+        Binding(
+            get: { importError != nil },
+            set: { if !$0 { importError = nil } }
+        )
     }
 
     // MARK: - Header
@@ -135,6 +165,16 @@ struct ConnectionSetupView: View {
                 .font(.system(size: 11))
                 .foregroundStyle(GalleryTheme.mutedInk)
                 .fixedSize(horizontal: false, vertical: true)
+            Button {
+                importProfileFile()
+            } label: {
+                Text("Import profile file…")
+                    .font(.system(size: 11.5, weight: .medium))
+                    .foregroundStyle(GalleryTheme.ink)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help("Import profiles from a .dailylog or .json file")
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 14)
@@ -459,6 +499,15 @@ struct ConnectionSetupView: View {
                 testResult
             }
 
+            if let importHint {
+                Text(importHint)
+                    .font(.system(size: 10.5, weight: .medium))
+                    .foregroundStyle(GalleryTheme.accentText)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .help(importHint)
+            }
+
             if let reason = blockingIssues.first {
                 Text(reason)
                     .font(.system(size: 10.5))
@@ -689,36 +738,7 @@ struct ConnectionSetupView: View {
 
     private func seedFromActiveProfile() {
         if let profile = store.activeProfile {
-            draftProfileID = profile.id
-            let trimmedName = profile.name.trimmingCharacters(in: .whitespacesAndNewlines)
-            profileName = trimmedName.isEmpty ? "Primary" : profile.name
-            environmentKind = profile.environmentKind
-            baseURL = profile.baseURL
-            apiPrefix = profile.apiPrefix
-            webURL = profile.webURL ?? ""
-            customHeaders = profile.customHeaders
-            switch profile.authMode {
-            case .bearer:
-                authChoice = .bearer
-            case .apiKey(let header, let prefix):
-                authChoice = .apiKey
-                headerName = header.isEmpty ? "X-API-Key" : header
-                apiKeyPrefix = prefix
-            case .cookie(let name, let origin):
-                authChoice = .cookie
-                cookieName = name.isEmpty ? "session" : name
-                sendOrigin = origin
-            case .none:
-                authChoice = .none
-            }
-            destinationKind = profile.destinationKind
-            webhookConfig = profile.webhook
-            localFileConfig = profile.localFile
-            statusMapping = profile.statusMapping
-            customFields = profile.customFields
-            if destinationKind == .localFile {
-                authChoice = .none
-            }
+            applyProfileToForm(profile)
         } else {
             draftProfileID = UUID()
             profileName = "Primary"
@@ -738,16 +758,70 @@ struct ConnectionSetupView: View {
             statusMapping = .identity
             customFields = []
         }
+        resetFormTransient()
+    }
+
+    private func applyProfileToForm(_ profile: ServerProfile) {
+        draftProfileID = profile.id
+        let trimmedName = profile.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        profileName = trimmedName.isEmpty ? "Primary" : profile.name
+        environmentKind = profile.environmentKind
+        baseURL = profile.baseURL
+        apiPrefix = profile.apiPrefix
+        webURL = profile.webURL ?? ""
+        customHeaders = profile.customHeaders
+        applyAuthMode(profile.authMode)
+        destinationKind = profile.destinationKind
+        webhookConfig = profile.webhook
+        localFileConfig = profile.localFile
+        statusMapping = profile.statusMapping
+        customFields = profile.customFields
+        if destinationKind == .localFile {
+            authChoice = .none
+        }
+    }
+
+    private func resetFormTransient() {
         credential = ""
         showCredential = false
         previousAuthMode = nil
         testState = .idle
         isTesting = false
         isConnecting = false
+        importHint = nil
+    }
+
+    private func importProfileFile() {
+        guard let data = ProfileFilePanels.chooseProfileFile() else { return }
+        beginImport(data: data)
+    }
+
+    private func beginImport(data: Data) {
+        do {
+            importPreview = try ProfileExchange.preview(data: data, existingNames: store.profiles.map(\.name))
+            showingImportSheet = true
+        } catch {
+            importError = error.localizedDescription
+        }
+    }
+
+    private func importProfiles(_ imported: [ImportedProfile]) {
+        guard let first = imported.first else { return }
+        importHint = nil
+        Task {
+            for item in imported {
+                await store.saveProfile(item.profile, credential: nil, makeActive: false)
+            }
+            let loaded = store.profiles.first { $0.id == first.profile.id } ?? first.profile
+            applyProfileToForm(loaded)
+            resetFormTransient()
+            importHint = ProfileImportSummary.followUpHint(for: first)
+        }
     }
 
     private func testConnection() {
         guard canTest else { return }
+        importHint = nil
         let profile = builtProfile
         let credentialValue = builtAuthMode.requiresCredential ? credential : ""
         let fingerprint = testFingerprint
@@ -773,6 +847,7 @@ struct ConnectionSetupView: View {
 
     private func connect() {
         guard canSubmit else { return }
+        importHint = nil
         let profile = builtProfile
         let credentialValue = builtAuthMode.requiresCredential ? credential : ""
         isConnecting = true

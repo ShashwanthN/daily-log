@@ -18,7 +18,7 @@ A native macOS app that turns quick notes, voice rambles and local AI coding ses
 - **Bring your own backend, or none.** Post to a Daily Log API, fire a JSON webhook into Linear/Notion/n8n/your own service, or just write `2026-01-15.md` files into an Obsidian vault.
 - **Zero third-party dependencies.** SwiftUI, Apple frameworks and Apple's `Testing` framework only.
 
-**Contents:** [Quick start](#quick-start) · [Architecture at a glance](#architecture-at-a-glance) · [Features](#features) · [Requirements](#requirements) · [Install](#install-on-mac-no-xcode-required) · [Build](#build-from-source-contributors) · [Destinations](#destinations) · [Using it](#using-it) · [Project layout](#project-layout) · [Privacy](#data-and-privacy) · [Docs](#documentation)
+**Contents:** [Quick start](#quick-start) · [Architecture at a glance](#architecture-at-a-glance) · [Features](#features) · [Requirements](#requirements) · [Install](#install-on-mac-no-xcode-required) · [Build](#build-from-source-contributors) · [Destinations](#destinations) · [Share a setup with your team](#share-a-setup-with-your-team) · [Using it](#using-it) · [Project layout](#project-layout) · [Privacy](#data-and-privacy) · [Docs](#documentation)
 
 ## Quick start
 
@@ -78,7 +78,8 @@ More depth: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (components and data fl
 - **Coding session digest** — collects today's sessions from **T3 Code**, **Claude Code**, **OpenCode**, and **Antigravity** (read-only), groups them by workspace folder, and drafts tasks per folder using your existing projects' current status as context. Runs on demand, or automatically at the end of the day.
 - **Review before send** — nothing is posted or written to a destination until you press **Log** / **Send**. Every draft can be edited, re-assigned to a project, re-statused, given custom-field values, or unchecked.
 - **Profiles** — each profile stores a name, destination kind, destination settings, optional status mapping and custom fields, and (for server/webhook destinations) auth mode, custom headers, and an environment marker (**standard** or **experiment**, shown with a flask icon and `Experiment` badge). Local servers over `http://localhost:*` / LAN are supported.
-- **First-run setup** — dedicated setup window (`ConnectionSetupView`) picks the destination kind and prompts for the matching fields (server URL/auth, webhook URL/template, or local folder/format), allows **Test Connection**, and saves into a profile.
+- **Share a setup with your team** — export the selected profile or all profiles to a credential-free `.dailylog` file and import it on another Mac from Settings → Connections or the first-run setup window. A confirmation sheet shows where each profile sends and what needs a value before anything is saved. See [docs/PROFILE-FORMAT.md](docs/PROFILE-FORMAT.md).
+- **First-run setup** — dedicated setup window (`ConnectionSetupView`) picks the destination kind and prompts for the matching fields (server URL/auth, webhook URL/template, or local folder/format), allows **Import profile file…**, **Test Connection**, and saves into a profile.
 - **Reminders** — optional daily reminder if nothing is logged, and an end-of-day digest notification.
 - **Shortcuts / Spotlight** — an "Add Task" App Intent (`Add task in Daily Log`); it needs an existing project unless the destination allows creating one.
 - **Native fit** — menu bar only (no Dock icon), global hotkey, launch at login, Keychain-stored credentials, notifications.
@@ -194,11 +195,22 @@ Invalid or duplicate field keys, mismatched defaults, extra options over the cap
    - **Daily Log API:** profile name, environment, server base URL, auth mode (Bearer token, API key header, session cookie, or none), optional API prefix / web URL / custom headers under **Advanced & Experiment Options**.
    - **Custom webhook:** profile name, environment, Webhook URL/method/content type/template, optional projects and read endpoint, auth mode/credential, custom headers.
    - **Local files (zero-server):** profile name, folder (or **Choose…** / **Use Suggested Folder**), format, file-name template, group-by-project toggle. No auth is required.
-   - Optionally define **Status Mapping** and **Custom Fields** for any destination, press **Test Connection**, then **Save & Connect**. You can add or switch profiles later in Settings or the popover footer.
+   - Optionally define **Status Mapping** and **Custom Fields** for any destination, or click **Import profile file…** to load profiles from a `.dailylog`/`.json` file into the form (confirm in the sheet, enter your credential, then **Test Connection** and **Save & Connect**). You can add or switch profiles later in Settings or the popover footer.
 3. Grant permissions when prompted:
    - **Microphone** and **Speech Recognition** on first voice capture.
    - **Automation → Notes** the first time you use *Import from Notes*.
 4. Make sure Apple Intelligence is on, otherwise voice/organize/digest actions are disabled or report `Apple Intelligence is off`.
+
+## Share a setup with your team
+
+Profiles can be shared as `.dailylog` files (JSON; `.json` is also accepted on import):
+
+- **Export** — in **Settings → Connections**, **Export…** exports the selected saved profile and **Export All…** exports every profile. The save panel writes a file whose name is derived from the profile name(s), with the reminder "This file contains no credentials, but check it before sharing it publicly."
+- **Import** — use **Import…** in Settings → Connections, drag a `.dailylog` or `.json` file onto the Connections tab, or use **Import profile file…** in the first-run setup window. A confirmation sheet lists each profile (destination kind and host/folder, auth mode, custom header names, custom fields, status mapping, warnings) with an include checkbox, a collapsed **Skipped (N)** section for rejected entries, and the notice "Only import files from people you trust. These profiles will send your tasks to the addresses shown." Nothing is saved until you press **Import N Profiles**.
+- **No credentials are exported.** Keychain credentials (Bearer tokens, API keys, cookies) and profile IDs never leave the Mac. Custom header values whose names contain fragments such as `authorization`, `token`, `secret`, `key`, or `cookie` are blanked on export and reported as "Needs a value: …" on import; check the file before sharing it, since the heuristic is name-based only.
+- **After import**, profiles get fresh IDs and duplicate names get a numeric suffix. Credentials are not imported — enter your own and press **Test Connection**. Importing never sends tasks or writes the Keychain.
+
+The full format, validation rules, limits, and examples are in [docs/PROFILE-FORMAT.md](docs/PROFILE-FORMAT.md).
 
 ## Using it
 
@@ -209,7 +221,7 @@ Invalid or duplicate field keys, mismatched defaults, extra options over the cap
 | Task list | Hairline-ruled by project. Where supported by the destination: check completion circle, double-click or click edit to rename, click colored status text to change status, delete via hover or right-click; right-click a project heading to pin/unpin. A write-only webhook shows read-only rows with a status chip and no edit/delete/toggle controls. |
 | Voice panel | `⌥⇧Space` opens a 440 pt floating recorder with a 28-bar hairline waveform. Click the active mic icon (`Return`) to stop and transcribe directly into the editable transcript; from there, click `mic` to record more or the send icon (`Return`) to organize into drafts; `⌘↩` logs drafts (`Log 1 Task` / `Log N Tasks`); Esc dismisses. |
 | Digest view | Scans sessions for the selected day. Source summary + **Drafts (N)** / **Sessions (N)** toggle; **Send N** logs them and records watermarks; **Regenerate** re-runs the LLM on included sessions; **Re-digest All** appears when no drafts remain to ignore watermarks. Existing tasks used for deduplication come from the destination (API/read endpoint/ledger). |
-| Settings | `520×580` 4-tab window (**General**, **Connections**, **Voice & AI**, **Digest**): multi-profile connections with destination picker and badges (`WEBHOOK`, `LOCAL`), destination editors, status mapping, custom fields, **Test Connection**, **Send test payload** (webhooks), default status, Notes note name, reminder, speech language, global shortcut (`Reset to ⌥⇧Space`), EOD digest schedule/pull/watermark reset, open at login. |
+| Settings | `520×580` 4-tab window (**General**, **Connections**, **Voice & AI**, **Digest**): multi-profile connections with destination picker and badges (`WEBHOOK`, `LOCAL`), destination editors, status mapping, custom fields, **Test Connection**, **Send test payload** (webhooks), profile **Export…** / **Export All…** / **Import…** and drag-and-drop `.dailylog`/`.json` import, default status, Notes note name, reminder, speech language, global shortcut (`Reset to ⌥⇧Space`), EOD digest schedule/pull/watermark reset, open at login. |
 
 The default status (`Not Started` unless changed) is used by quick-add, voice, and as the fallback when the model is unsure. The statuses are `Not Started`, `In Progress`, `Tomorrow`, `Completed`, `Blocked`.
 
@@ -228,11 +240,11 @@ The default status (`Not Started` unless changed) is used by quick-add, voice, a
 │   └── DailyLog.entitlements      # non-sandboxed; audio-input + apple-events under Hardened Runtime
 ├── Sources/DailyLog/
 │   ├── App/                       # entry point, menu bar scene, Shortcuts intent
-│   ├── Models/                    # API DTOs, task status, Draft, ProjectContext, WorkSession, ServerConfig, Destination, custom fields, capability gating, destination form logic
+│   ├── Models/                    # API DTOs, task status, Draft, ProjectContext, WorkSession, ServerConfig, Destination, custom fields, capability gating, destination form logic, profile export/import (ProfileExchange, ProfileImportSummary)
 │   ├── Services/                  # API client, AppStore, Organizer (LLM), SessionCollector, SpeechRecorder, HotKeyCenter, Keychain
 │   │   └── Destinations/          # TaskDestination protocol/factory, StandardAPIDestination, WebhookDestination, LocalFileDestination, TemplateRenderer, LocalLedger
 │   └── Views/                     # menu content, connection setup, voice panel, organize, digest, settings, shared components
-│       └── Destinations/          # destination picker/support, WebhookEditor, LocalFileEditor, StatusMappingEditor, CustomFieldsEditor
+│       └── Destinations/          # destination picker/support, WebhookEditor, LocalFileEditor, StatusMappingEditor, CustomFieldsEditor, ProfileFilePanels, ProfileImportSheet
 ├── scripts/
 │   ├── package-dmg.sh             # build and package Daily-Log-<version>.dmg
 │   └── install.sh                 # install Daily Log.app to /Applications
@@ -242,6 +254,7 @@ The default status (`Not Started` unless changed) is used by quick-add, voice, a
 │   └── release.yml                # release build, DMG, GitHub Release
 ├── docs/
 │   ├── ARCHITECTURE.md            # components, data flows, destinations, persistence
+│   ├── PROFILE-FORMAT.md          # .dailylog profile exchange format, validation, security notes
 │   ├── SESSION-SOURCES.md         # where sessions are read from and how they are normalized
 │   ├── DECISIONS.md               # design decision log and open issues
 │   └── DEVELOPMENT.md             # build, packaging, permissions, debugging, test checklist
@@ -283,6 +296,7 @@ Full detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/SESSION-SOUR
 ## Documentation
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — components, destinations, data flows, persistence, API surface.
+- [docs/PROFILE-FORMAT.md](docs/PROFILE-FORMAT.md) — `.dailylog` profile file format, validation rules, limits, examples, security notes.
 - [docs/SESSION-SOURCES.md](docs/SESSION-SOURCES.md) — per-tool session sources, queries, filters, watermarks.
 - [docs/DECISIONS.md](docs/DECISIONS.md) — why things are built this way, plus open issues.
 - [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) — local development, packaging, debugging, checklists.
