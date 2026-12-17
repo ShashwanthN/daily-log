@@ -10,8 +10,8 @@
 #
 # Update version and sha256 from build/Daily-Log-<version>.dmg.sha256 on release.
 cask "daily-log" do
-  version "1.0.0"
-  sha256 "0d7ea7fce5f9ac81d1e94665ac17093bbf28a7843f08397ff75034d12763cbd7"
+  version "1.1.0"
+  sha256 "e2f45a947ea2ffab6e837676d5dbbea5b70b2c2d84e408cd014fc4506fa6e3a4"
 
   url "https://github.com/ShashwanthN/daily-log/releases/download/v#{version}/Daily-Log-#{version}.dmg",
       verified: "github.com/ShashwanthN/daily-log/"
