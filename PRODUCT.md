@@ -38,7 +38,7 @@ A 100% on-device macOS menu-bar utility with zero cloud LLM dependencies: speech
 
 - **Product name:** Daily Log.
 - **Neutrality:** No company-specific branding, endpoints, or internal project names.
-- **Copy register:** Plain, concise English UI labels; preserve exact `TaskStatus` terminology (`Not Started`, `In Progress`, `Tomorrow`, `Completed`, `Blocked`) and established action names (`Organize Notes`, `Session Digest`, `Pull Sessions Now`, `Re-digest All`).
+- **Copy register:** Plain, concise English UI labels; preserve exact `TaskStatus` terminology (`Not Started`, `In Progress`, `Tomorrow`, `Completed`, `Blocked`) and established action names (`Organize Notes`, `Session Digest`, `Pull Sessions Now`, `Re-fetch`, `Re-digest All`, `Draft Tasks`).
 
 ## Evidence on Hand
 

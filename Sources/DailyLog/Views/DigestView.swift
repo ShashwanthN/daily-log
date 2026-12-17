@@ -36,6 +36,8 @@ struct DigestView: View {
         }
     }
 
+    private static let refetchHelp = "Search T3 Code, Claude Code, OpenCode and Antigravity again for new activity, then redraft"
+
     // MARK: - States
 
     private var loadingState: some View {
@@ -90,13 +92,13 @@ struct DigestView: View {
 
             HairlineDivider()
             HStack(spacing: 10) {
-                Button("Rescan") {
+                Button("Re-fetch") {
                     Task { await loadAndDigest(forceRescan: true, forceAll: false) }
                 }
                 .buttonStyle(.plain)
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(GalleryTheme.ink)
-                .help("Rescan local coding sessions")
+                .help(Self.refetchHelp)
 
                 Spacer(minLength: 4)
 
@@ -183,7 +185,7 @@ struct DigestView: View {
     }
 
     private var sessionPickerList: some View {
-        let canRegenerate = !sessions.filter(\.include).isEmpty && Organizer.isAvailable
+        let canDraft = !sessions.filter(\.include).isEmpty && Organizer.isAvailable
 
         return VStack(spacing: 0) {
             ScrollView {
@@ -205,13 +207,13 @@ struct DigestView: View {
 
             HairlineDivider()
             HStack(spacing: 10) {
-                Button("Rescan") {
+                Button("Re-fetch") {
                     Task { await loadAndDigest(forceRescan: true, forceAll: false) }
                 }
                 .buttonStyle(.plain)
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(GalleryTheme.ink)
-                .help("Rescan local coding sessions")
+                .help(Self.refetchHelp)
 
                 Spacer(minLength: 4)
 
@@ -227,14 +229,15 @@ struct DigestView: View {
                     showSessions = false
                     Task { await generateDrafts() }
                 } label: {
-                    Text("Regenerate")
+                    Text("Draft Tasks")
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(canRegenerate ? GalleryTheme.accentText : GalleryTheme.mutedInk)
+                        .foregroundStyle(canDraft ? GalleryTheme.accentText : GalleryTheme.mutedInk)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .keyboardShortcut(.defaultAction)
-                .disabled(!canRegenerate)
+                .disabled(!canDraft)
+                .help("Draft tasks from the sessions you've included")
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 11)
@@ -322,7 +325,6 @@ struct DigestView: View {
 
     private var draftReviewList: some View {
         let gate = DraftSendGate(drafts: drafts, canCreateProjects: store.canCreateProjects)
-        let canRegenerate = Organizer.isAvailable
         let canSend = gate.canSend && !sending
 
         return VStack(spacing: 0) {
@@ -401,6 +403,14 @@ struct DigestView: View {
 
             HairlineDivider()
             HStack(spacing: 10) {
+                Button("Re-fetch") {
+                    Task { await loadAndDigest(forceRescan: true, forceAll: false) }
+                }
+                .buttonStyle(.plain)
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(GalleryTheme.ink)
+                .help(Self.refetchHelp)
+
                 if drafts.isEmpty && !sessions.isEmpty {
                     Button("Re-digest All") {
                         Task { await loadAndDigest(forceRescan: true, forceAll: true) }
@@ -409,16 +419,7 @@ struct DigestView: View {
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(Organizer.isAvailable ? GalleryTheme.ink : GalleryTheme.mutedInk)
                     .disabled(!Organizer.isAvailable)
-                    .help("Ignore watermarks and re-digest all sessions for this day")
-                } else {
-                    Button("Regenerate") {
-                        Task { await generateDrafts() }
-                    }
-                    .buttonStyle(.plain)
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(canRegenerate ? GalleryTheme.ink : GalleryTheme.mutedInk)
-                    .disabled(!canRegenerate)
-                    .help("Draft tasks from the currently included sessions")
+                    .help("Ignore what was already sent and digest every session for this day again")
                 }
 
                 Spacer(minLength: 4)
@@ -475,7 +476,7 @@ struct DigestView: View {
         }
 
         loading = true
-        statusText = "Scanning T3 Code, Claude Code, OpenCode, Antigravity…"
+        statusText = "Searching T3 Code, Claude Code, OpenCode, Antigravity…"
         store.errorMessage = nil
 
         _ = await store.pullDigest(for: store.date, forceAll: forceAll)
