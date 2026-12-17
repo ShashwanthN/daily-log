@@ -83,7 +83,7 @@ Details: [SESSION-SOURCES.md](SESSION-SOURCES.md).
 **Decision:**
 - `DigestWatermarkStore` keeps `lastActivity` per session ID per day in `UserDefaults` (`digestSessionWatermarks`, last 14 days). Sessions at or before their watermark are marked `alreadyDigested` and excluded by default; incremental collectors start their message window at the watermark so updated sessions only supply new messages.
 - `Organizer.digest` drops candidate tasks whose normalized alphanumeric text matches any of today's existing tasks or a draft produced earlier in the same run.
-- **Re-digest All** ignores watermarks (`forceAll: true`); **Regenerate** re-runs the LLM on the currently included sessions without touching watermarks.
+- **Re-fetch** (draft review, session list and empty state) calls `loadAndDigest(forceRescan: true, forceAll: false)`: it re-reads all four session stores from disk, respects watermarks, and redrafts, so new activity since the last pull shows up. **Re-digest All** (`forceAll: true`) additionally ignores watermarks. **Draft Tasks** in the Sessions list re-runs the LLM on just the currently included sessions without rescanning.
 
 **Consequences:** Repeated pulls are cheap and non-duplicating. Watermark state is device-local, so a fresh Mac or wiped `UserDefaults` re-drafts the day. Duplicate detection is exact-after-normalization, so a reworded duplicate can still slip through. `DigestWatermarkStore.clear(for:)` is exposed via **Reset Today's Watermarks** in Settings → Digest.
 
