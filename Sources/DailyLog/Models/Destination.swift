@@ -121,3 +121,61 @@ struct LocalFileConfig: Codable, Hashable, Sendable {
     /// Group tasks under a heading per project (Markdown only).
     var groupByProject: Bool = true
 }
+
+// MARK: Tolerant decoding (hand-written profile files may omit optional fields)
+
+extension WebhookReadConfig {
+    private enum CodingKeys: String, CodingKey { case url, method, itemsPath, idKey, titleKey, statusKey, projectKey }
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init()
+        url = try c.decodeIfPresent(String.self, forKey: .url) ?? url
+        method = try c.decodeIfPresent(String.self, forKey: .method) ?? method
+        itemsPath = try c.decodeIfPresent(String.self, forKey: .itemsPath) ?? itemsPath
+        idKey = try c.decodeIfPresent(String.self, forKey: .idKey) ?? idKey
+        titleKey = try c.decodeIfPresent(String.self, forKey: .titleKey) ?? titleKey
+        statusKey = try c.decodeIfPresent(String.self, forKey: .statusKey) ?? statusKey
+        projectKey = try c.decodeIfPresent(String.self, forKey: .projectKey) ?? projectKey
+    }
+}
+
+extension WebhookConfig {
+    private enum CodingKeys: String, CodingKey { case url, method, contentType, bodyTemplate, projectNames, read }
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init()
+        url = try c.decodeIfPresent(String.self, forKey: .url) ?? url
+        method = try c.decodeIfPresent(String.self, forKey: .method) ?? method
+        contentType = try c.decodeIfPresent(String.self, forKey: .contentType) ?? contentType
+        bodyTemplate = try c.decodeIfPresent(String.self, forKey: .bodyTemplate) ?? bodyTemplate
+        projectNames = try c.decodeIfPresent([String].self, forKey: .projectNames) ?? projectNames
+        read = try c.decodeIfPresent(WebhookReadConfig.self, forKey: .read)
+    }
+}
+
+extension LocalFileConfig {
+    private enum CodingKeys: String, CodingKey { case folderPath, format, fileNameTemplate, groupByProject }
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init()
+        folderPath = try c.decodeIfPresent(String.self, forKey: .folderPath) ?? folderPath
+        format = try c.decodeIfPresent(LocalFileFormat.self, forKey: .format) ?? format
+        fileNameTemplate = try c.decodeIfPresent(String.self, forKey: .fileNameTemplate) ?? fileNameTemplate
+        groupByProject = try c.decodeIfPresent(Bool.self, forKey: .groupByProject) ?? groupByProject
+    }
+}
+
+extension CustomFieldDef {
+    private enum CodingKeys: String, CodingKey { case id, key, label, options, defaultValue }
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let key = try c.decode(String.self, forKey: .key)
+        self.init(
+            id: try c.decodeIfPresent(UUID.self, forKey: .id) ?? UUID(),
+            key: key,
+            label: try c.decodeIfPresent(String.self, forKey: .label) ?? key,
+            options: try c.decodeIfPresent([String].self, forKey: .options) ?? [],
+            defaultValue: try c.decodeIfPresent(String.self, forKey: .defaultValue) ?? ""
+        )
+    }
+}
