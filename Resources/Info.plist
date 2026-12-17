@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key>
+    <string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+    <key>CFBundleName</key>
+    <string>Daily Log</string>
+    <key>CFBundleDisplayName</key>
+    <string>Daily Log</string>
+    <key>CFBundleExecutable</key>
+    <string>$(EXECUTABLE_NAME)</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleIconName</key>
+    <string>AppIcon</string>
+    <key>CFBundleShortVersionString</key>
+    <string>$(MARKETING_VERSION)</string>
+    <key>CFBundleVersion</key>
+    <string>$(CURRENT_PROJECT_VERSION)</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>$(MACOSX_DEPLOYMENT_TARGET)</string>
+    <key>LSUIElement</key>
+    <true/>
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsLocalNetworking</key>
+        <true/>
+    </dict>
+    <key>NSAppleEventsUsageDescription</key>
+    <string>Reads your task note from Notes.</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>Records your voice so Daily Log can turn spoken rambling into tasks.</string>
+    <key>NSSpeechRecognitionUsageDescription</key>
+    <string>Transcribes your spoken notes on-device into tasks.</string>
+    <key>DailyLogDefaultBaseURL</key>
+    <string>$(DAILYLOG_DEFAULT_BASE_URL)</string>
+    <key>DailyLogDefaultAPIPrefix</key>
+    <string>$(DAILYLOG_DEFAULT_API_PREFIX)</string>
+    <key>DailyLogDefaultWebURL</key>
+    <string>$(DAILYLOG_DEFAULT_WEB_URL)</string>
+    <key>DailyLogDefaultAuthMode</key>
+    <string>$(DAILYLOG_DEFAULT_AUTH_MODE)</string>
+    <key>DailyLogDefaultAuthHeader</key>
+    <string>$(DAILYLOG_DEFAULT_AUTH_HEADER)</string>
+    <!-- The trailing space is the separator between scheme and credential; xcconfig trims it. -->
+    <key>DailyLogDefaultAuthPrefix</key>
+    <string>$(DAILYLOG_DEFAULT_AUTH_PREFIX) </string>
+    <key>DailyLogDefaultCookieName</key>
+    <string>$(DAILYLOG_DEFAULT_COOKIE_NAME)</string>
+</dict>
+</plist>

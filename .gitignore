@@ -1,0 +1,24 @@
+# Build output
+build/
+.build/
+DerivedData/
+
+# Packaging artifacts
+*.dmg
+*.zip
+*.sha256
+
+# Local Xcode configuration overrides
+Config/Local.xcconfig
+
+# Xcode per-user state
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+
+# macOS
+.DS_Store
+
+# Swift Package Manager (if added later)
+.swiftpm/

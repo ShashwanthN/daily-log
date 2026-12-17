@@ -1,0 +1,25 @@
+// Shared build settings for Daily Log.
+// Local overrides belong in Config/Local.xcconfig (gitignored).
+
+PRODUCT_BUNDLE_IDENTIFIER = app.dailylog.mac
+PRODUCT_NAME = Daily Log
+PRODUCT_MODULE_NAME = DailyLog
+MARKETING_VERSION = 1.0.0
+CURRENT_PROJECT_VERSION = 1
+MACOSX_DEPLOYMENT_TARGET = 26.0
+SWIFT_VERSION = 5.0
+CODE_SIGN_ENTITLEMENTS = Resources/DailyLog.entitlements
+ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon
+
+// Default server configuration injected into Info.plist.
+// Override in Config/Local.xcconfig for private or self-hosted deployments.
+DAILYLOG_DEFAULT_BASE_URL =
+DAILYLOG_DEFAULT_API_PREFIX = /api
+DAILYLOG_DEFAULT_WEB_URL =
+DAILYLOG_DEFAULT_AUTH_MODE = bearer
+DAILYLOG_DEFAULT_AUTH_HEADER = Authorization
+// Note: xcconfig trims trailing whitespace; the separator space is appended in Resources/Info.plist.
+DAILYLOG_DEFAULT_AUTH_PREFIX = Bearer 
+DAILYLOG_DEFAULT_COOKIE_NAME = session
+
+#include? "Local.xcconfig"

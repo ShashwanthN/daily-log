@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Run tests
+        run: |
+          xcodebuild test \
+            -project DailyLog.xcodeproj \
+            -scheme DailyLog \
+            -configuration Debug \
+            -destination 'platform=macOS' \
+            -derivedDataPath build/DerivedData
+
+      - name: Build Release
+        run: ./build.sh
+
+      - name: Banned strings check
+        run: |
+          if git grep -nEiI 'coffeeinc|coffeedailylog|coffee_log_session' -- . ':!.github/workflows/ci.yml'; then
+            echo "Found banned legacy references; remove them." >&2
+            exit 1
+          fi
+          echo "No banned legacy references found."

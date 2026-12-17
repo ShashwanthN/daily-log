@@ -1,0 +1,21 @@
+// Copy to Config/Local.xcconfig (gitignored) and uncomment what you need.
+// Command-line settings passed to xcodebuild override everything here.
+
+// Bundle identifier (default: app.dailylog.mac)
+// PRODUCT_BUNDLE_IDENTIFIER = app.dailylog.mac
+
+// Team and signing identity for local Developer ID builds.
+// DEVELOPMENT_TEAM = ABCDE12345
+// CODE_SIGN_STYLE = Automatic
+// CODE_SIGN_IDENTITY = Developer ID Application
+
+// Default server configuration baked into Info.plist.
+// Leave blank to configure at runtime in Settings.
+// Note: // starts an xcconfig comment, so write https:/$()/example.com for URLs.
+// DAILYLOG_DEFAULT_BASE_URL = https:/$()/example.com
+// DAILYLOG_DEFAULT_API_PREFIX = /api
+// DAILYLOG_DEFAULT_WEB_URL = https:/$()/example.com
+// DAILYLOG_DEFAULT_AUTH_MODE = bearer
+// DAILYLOG_DEFAULT_AUTH_HEADER = Authorization
+// DAILYLOG_DEFAULT_AUTH_PREFIX = Bearer
+// DAILYLOG_DEFAULT_COOKIE_NAME = session

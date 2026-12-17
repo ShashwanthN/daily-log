@@ -1,0 +1,10 @@
+// Debug configuration for Daily Log.
+#include "Shared.xcconfig"
+
+// Ad-hoc signing by default so local builds need no Developer ID certificate.
+// Override in Config/Local.xcconfig or on the xcodebuild command line.
+CODE_SIGN_IDENTITY = -
+CODE_SIGN_STYLE = Manual
+ENABLE_HARDENED_RUNTIME = NO
+
+#include? "Local.xcconfig"

@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-16T19:58:00+05:30",
+  "title": "Design System: Daily Log",
+  "extensions": {
+    "colorMeta": {
+      "canvas-light": { "role": "background", "displayName": "Warm Gallery Linen", "canonical": "#f6f5f0" },
+      "canvas-dark": { "role": "background", "displayName": "Matte Gallery Slate", "canonical": "#17181a" },
+      "vermilion-light": { "role": "primary", "displayName": "Gallery Vermilion", "canonical": "#c84b31" },
+      "vermilion-dark": { "role": "primary", "displayName": "Gallery Vermilion Dark", "canonical": "#e06246" },
+      "completed-light": { "role": "success", "displayName": "Archival Green", "canonical": "#1f7a4c" },
+      "tomorrow-light": { "role": "info", "displayName": "Drafting Cobalt", "canonical": "#2563eb" },
+      "blocked-light": { "role": "danger", "displayName": "Errata Red", "canonical": "#b91c1c" }
+    },
+    "typographyMeta": {
+      "section-header": { "displayName": "Section Index", "purpose": "Tracked uppercase project and settings group headers" },
+      "task-row": { "displayName": "Task Row", "purpose": "Task titles and notes input" },
+      "status-label": { "displayName": "Status Label", "purpose": "Semantic ink-colored TaskStatus indicators" },
+      "tabular-metric": { "displayName": "Tabular Metric", "purpose": "Monospaced timers, counts, shortcuts, and server URLs" }
+    },
+    "shadows": [
+      { "name": "panel-float", "value": "native NSPanel shadow + 1px hairline border", "purpose": "Floating Voice Capture Panel only" }
+    ],
+    "motion": [
+      { "name": "meter-decay", "value": "easeOut(0.08s)", "purpose": "Rolling waveform level bar updates" },
+      { "name": "toggle-ease", "value": "easeInOut(0.16s)", "purpose": "Digest Drafts/Sessions view toggle" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Popover Shell",
+      "kind": "nav",
+      "refersTo": "popover-shell",
+      "description": "400pt warm-stone/matte-slate menu bar popover hosting Today's log, quick-add, and mode switches."
+    },
+    {
+      "name": "Status Label",
+      "kind": "chip",
+      "refersTo": "status-label-completed",
+      "description": "Plain semantic colored TaskStatus text with no dots or background capsules."
+    },
+    {
+      "name": "Text Field Surface",
+      "kind": "input",
+      "refersTo": "text-field-surface",
+      "description": "Recessed 6pt rounded field on GalleryTheme.elevated with 1px hairline border."
+    }
+  ]
+}
