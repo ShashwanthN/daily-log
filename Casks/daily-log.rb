@@ -1,7 +1,7 @@
 # Homebrew Cask for Daily Log.
 #
 # Releases are Developer ID signed and notarized only when signing credentials
-# are configured for the release workflow. The v1.0.0 release is ad-hoc signed
+# are configured for the release workflow. Releases so far are ad-hoc signed
 # and not notarized, so macOS may block the first launch. Right-click -> Open,
 # or clear the quarantine attribute:
 #   xattr -dr com.apple.quarantine "/Applications/Daily Log.app"

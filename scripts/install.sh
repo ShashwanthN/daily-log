@@ -4,7 +4,7 @@
 # Usage:
 #   ./scripts/install.sh                      # download latest GitHub Release
 #   ./scripts/install.sh --dmg path/to/DMG    # install a local DMG (or ZIP or .app)
-#   ./scripts/install.sh --version 1.0.0      # install a specific release version
+#   ./scripts/install.sh --version 1.1.0      # install a specific release version
 #
 # Options:
 #   --unsigned      clear Gatekeeper quarantine without prompting (local/adhoc builds)
