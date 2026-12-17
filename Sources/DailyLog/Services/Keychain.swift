@@ -3,7 +3,14 @@ import Security
 
 enum Keychain {
     private static var service: String {
-        Bundle.main.bundleIdentifier ?? "app.dailylog.mac"
+        let base = Bundle.main.bundleIdentifier ?? "app.dailylog.mac"
+        return isRunningTests ? base + ".tests" : base
+    }
+
+    /// Test runs use their own service name so they never read, prompt for, or overwrite real credentials.
+    private static var isRunningTests: Bool {
+        ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+            || NSClassFromString("XCTestCase") != nil
     }
 
     private static func query(account: String) -> [String: Any] {

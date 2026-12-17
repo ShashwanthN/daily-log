@@ -18,7 +18,6 @@ struct ProfileExchangeTests {
                 CustomHeader(name: "X-Internal-Token", value: "s3cret-value"),
                 CustomHeader(name: "Authorization", value: "Bearer abc"),
             ],
-            environmentKind: .experiment,
             statusMapping: StatusMapping(labels: ["Completed": "Done"]),
             customFields: [CustomFieldDef(key: "category", label: "Category", options: ["a", "b"])]
         )
@@ -52,7 +51,6 @@ struct ProfileExchangeTests {
         #expect(profile.name == "Acme Prod")
         #expect(profile.destinationKind == .standardAPI)
         #expect(profile.baseURL == "https://tasks.example.com")
-        #expect(profile.environmentKind == .experiment)
         #expect(profile.authMode == .apiKey(header: "X-API-Key", prefix: ""))
         #expect(profile.statusMapping.labels["Completed"] == "Done")
         #expect(profile.customFields.map(\.key) == ["category"])
@@ -103,6 +101,19 @@ struct ProfileExchangeTests {
         #expect(shared.auth.mode == "none")
         #expect(shared.headers.isEmpty)
         #expect(shared.baseURL == nil)
+    }
+
+    @Test("files from an older version that carry an environment field still import")
+    func legacyEnvironmentFieldIsIgnored() throws {
+        let json = """
+        {"format":"dailylog.profile","version":1,"exportedAt":"","profiles":[
+          {"name":"Old","destination":"standardAPI","environment":"Experiment","baseURL":"https://tasks.example.com","auth":{"mode":"bearer"}}]}
+        """
+        let imported = try #require(try ProfileExchange.preview(data: Data(json.utf8)).profiles.first)
+        #expect(imported.profile.name == "Old")
+        let exported = String(decoding: try ProfileExchange.encode(ProfileExchange.export([imported.profile])), as: UTF8.self)
+        #expect(!exported.lowercased().contains("environment"))
+        #expect(!exported.lowercased().contains("experiment"))
     }
 
     @Test("duplicate names get a numeric suffix and a warning")

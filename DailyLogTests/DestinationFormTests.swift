@@ -136,8 +136,6 @@ import Testing
         let quotedIssues = DestinationFormLogic.blockingIssues(profile: badTemplate)
         #expect(quotedIssues.contains { $0.contains("inside a quoted string") })
 
-        #expect(DestinationFormLogic.usesEnvironmentKind(.localFile) == false)
-        #expect(DestinationFormLogic.usesEnvironmentKind(.webhook))
         #expect(DestinationFormLogic.usesWebURL(.standardAPI))
         #expect(DestinationFormLogic.usesWebURL(.webhook) == false)
     }
@@ -219,8 +217,7 @@ import Testing
             apiPrefix: "/api",
             webURL: "https://example.com",
             authMode: .bearer,
-            customHeaders: [CustomHeader(name: "X-Test", value: "1")],
-            environmentKind: .standard
+            customHeaders: [CustomHeader(name: "X-Test", value: "1")]
         )
         let normalized = DestinationFormLogic.normalizedDestination(profile)
         #expect(normalized.destinationKind == .standardAPI)
@@ -229,7 +226,6 @@ import Testing
         #expect(normalized.webURL == profile.webURL)
         #expect(normalized.authMode == profile.authMode)
         #expect(normalized.customHeaders == profile.customHeaders)
-        #expect(normalized.environmentKind == profile.environmentKind)
         #expect(normalized.statusMapping == .identity)
         #expect(normalized.customFields.isEmpty)
         #expect(normalized.webhook == WebhookConfig())

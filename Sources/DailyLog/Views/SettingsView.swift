@@ -307,8 +307,7 @@ private struct ConnectionsSettingsTab: View {
         apiPrefix: "/api",
         webURL: nil,
         authMode: .bearer,
-        customHeaders: [],
-        environmentKind: .standard
+        customHeaders: []
     )
     @State private var isNew = false
     @State private var didLoad = false
@@ -444,7 +443,6 @@ private struct ConnectionsSettingsTab: View {
                     ForEach(store.profiles) { profile in
                         profileTab(
                             title: profileTitle(profile),
-                            kind: profile.environmentKind,
                             destinationKind: profile.destinationKind,
                             isSelected: !isNew && draft.id == profile.id,
                             isActive: store.activeProfileID == profile.id
@@ -455,7 +453,6 @@ private struct ConnectionsSettingsTab: View {
                     if isNew {
                         profileTab(
                             title: draft.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "New Profile" : draft.name,
-                            kind: draft.environmentKind,
                             destinationKind: draft.destinationKind,
                             isSelected: true,
                             isActive: false
@@ -469,9 +466,7 @@ private struct ConnectionsSettingsTab: View {
 
             HStack(spacing: 14) {
                 profileAction("+ New") { startNewProfile() }
-                    .help("Add a Standard profile")
-                profileAction("+ Experiment") { startExperimentPreset() }
-                    .help("Add an Experiment profile")
+                    .help("Add a profile")
                 Spacer(minLength: 8)
                 profileAction("Import…") { importFile() }
                     .help("Import profiles from a .dailylog or .json file")
@@ -500,7 +495,6 @@ private struct ConnectionsSettingsTab: View {
 
     private func profileTab(
         title: String,
-        kind: EnvironmentKind,
         destinationKind: DestinationKind,
         isSelected: Bool,
         isActive: Bool,
@@ -514,9 +508,6 @@ private struct ConnectionsSettingsTab: View {
                         .foregroundStyle(titleColor(isSelected: isSelected, isActive: isActive))
                         .lineLimit(1)
                     DestinationKindBadge(kind: destinationKind)
-                    if destinationKind != .localFile {
-                        EnvironmentLabel(kind: kind)
-                    }
                 }
                 Rectangle()
                     .fill(isSelected ? GalleryTheme.accent : Color.clear)
@@ -566,12 +557,6 @@ private struct ConnectionsSettingsTab: View {
             GalleryRow("Destination", caption: draft.destinationKind.summary) {
                 DestinationKindPicker(selection: destinationBinding)
                     .frame(maxWidth: 320, alignment: .leading)
-            }
-
-            if draft.destinationKind != .localFile {
-                GalleryRow("Environment") {
-                    SettingsPicker(options: EnvironmentKind.allCases, title: { $0.rawValue }, selection: $draft.environmentKind)
-                }
             }
 
             switch draft.destinationKind {
@@ -685,9 +670,6 @@ private struct ConnectionsSettingsTab: View {
                 )
                 if newValue != .localFile {
                     previousAuthMode = nil
-                }
-                if !DestinationFormLogic.usesEnvironmentKind(newValue) {
-                    draft.environmentKind = .standard
                 }
                 if !DestinationFormLogic.usesWebURL(newValue) {
                     draft.webURL = nil
@@ -842,7 +824,7 @@ private struct ConnectionsSettingsTab: View {
             .padding(.bottom, 6)
 
             if draft.customHeaders.isEmpty {
-                Text("No custom headers. Add headers for experiment flags or tokens.")
+                Text("No custom headers. Add headers your server expects.")
                     .font(.system(size: 10.5))
                     .foregroundStyle(GalleryTheme.mutedInk)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1025,7 +1007,7 @@ private struct ConnectionsSettingsTab: View {
 
     private var baseURLHelper: String {
         if trimmedBaseURL.isEmpty || draft.isValidURL {
-            return "Remote servers use https://; local experiment servers may use http://localhost."
+            return "Remote servers use https://; local servers may use http://localhost."
         }
         return "Enter a valid http(s) URL with a host."
     }
@@ -1215,21 +1197,7 @@ private struct ConnectionsSettingsTab: View {
             apiPrefix: "/api",
             webURL: nil,
             authMode: .bearer,
-            customHeaders: [],
-            environmentKind: .standard
-        )
-        startDraft(profile)
-    }
-
-    private func startExperimentPreset() {
-        let profile = ServerProfile(
-            name: "Experiment",
-            baseURL: "",
-            apiPrefix: "/api",
-            webURL: nil,
-            authMode: .bearer,
-            customHeaders: [],
-            environmentKind: .experiment
+            customHeaders: []
         )
         startDraft(profile)
     }

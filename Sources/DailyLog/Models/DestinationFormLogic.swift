@@ -69,10 +69,6 @@ enum DestinationFormLogic {
         return derivedKey(from: newLabel)
     }
 
-    static func usesEnvironmentKind(_ kind: DestinationKind) -> Bool {
-        kind != .localFile
-    }
-
     static func usesWebURL(_ kind: DestinationKind) -> Bool {
         kind == .standardAPI
     }
@@ -263,7 +259,6 @@ enum DestinationFormLogic {
         parts.append(profile.apiPrefix)
         parts.append(profile.webURL ?? "")
         parts.append(authFingerprint(profile.authMode))
-        parts.append(profile.environmentKind.rawValue)
         parts.append(profile.destinationKind.rawValue)
         parts.append(profile.customHeaders.map { "\($0.name)=\($0.value):\($0.enabled)" }.joined(separator: "|"))
 

@@ -22,7 +22,7 @@ A 100% on-device macOS menu-bar utility with zero cloud LLM dependencies: speech
 
 - **Target OS & shell:** macOS 26+ SwiftUI menu bar app (`LSUIElement = true`, no Dock icon).
 - **Primary workflow:** Today's task list and quick-add live front-and-center in the menu bar popover, with voice capture (`⌥⇧Space`) and coding-session digest one click away.
-- **Window separation:** The menu bar popover stays focused on daily logging; full first-run setup and multi-profile (`Standard` / `Experiment`) server configuration live in a dedicated setup/Settings window.
+- **Window separation:** The menu bar popover stays focused on daily logging; full first-run setup and multi-profile server configuration live in a dedicated setup/Settings window.
 - **Redesign scope:** All four surfaces—Menu Bar Popover, Voice Capture Panel, Setup/Onboarding, and Settings.
 
 ## Capabilities and Constraints
@@ -31,7 +31,7 @@ A 100% on-device macOS menu-bar utility with zero cloud LLM dependencies: speech
 - **On-device AI only:** `FoundationModels` and `SpeechAnalyzer`/`SpeechTranscriber`; never add cloud LLM providers or telemetry.
 - **Review-before-send invariant:** `Organizer.organize` and `Organizer.digest` return `[Draft]`; Send stays disabled while any included draft has `projectID == nil && newProjectName == nil`.
 - **Read-only session stores:** `SessionCollector` never writes to T3 Code, Claude Code, OpenCode, or Antigravity files/DBs.
-- **Multi-profile auth & secrets:** Supports `Standard` and `Experiment` server profiles (`baseURL`, `apiPrefix`, optional `webURL`, `Bearer`/`API Key`/`Cookie`/`None` auth, `customHeaders`, local HTTP via `NSAllowsLocalNetworking`). Credentials live strictly in Keychain per profile; auth expiry is server `401`-driven.
+- **Multi-profile auth & secrets:** Supports multiple server profiles (`baseURL`, `apiPrefix`, optional `webURL`, `Bearer`/`API Key`/`Cookie`/`None` auth, `customHeaders`, local HTTP via `NSAllowsLocalNetworking`). Credentials live strictly in Keychain per profile; auth expiry is server `401`-driven.
 - **Distribution:** Signed/notarized (or ad-hoc) `.dmg` + `.zip`, Homebrew Cask (`Casks/daily-log.rb`), and `scripts/install.sh`.
 
 ## Brand Commitments
@@ -51,7 +51,7 @@ A 100% on-device macOS menu-bar utility with zero cloud LLM dependencies: speech
 1. **Disappear into the task:** Today's log and quick-add come first; secondary controls stay quiet until invoked.
 2. **Earn trust before posting:** AI drafts are always editable and project-validated before anything hits the server.
 3. **Private by architecture:** Speech, LLM extraction, and session reads never leave the Mac except for the final user-approved task requests.
-4. **Separate daily work from setup:** Keep the menu bar popover lean for daily use; move multi-profile and Experiment API configuration into a clean dedicated window.
+4. **Separate daily work from setup:** Keep the menu bar popover lean for daily use; move multi-profile server configuration into a clean dedicated window.
 
 ## Accessibility & Inclusion
 

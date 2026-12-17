@@ -36,7 +36,6 @@ Every field and the destination kinds that use it:
 |---|---|---|---|
 | `name` | String | all | Trimmed; capped at `maxNameLength` (80) characters. Empty becomes the destination's display name (`Daily Log API`, `Custom webhook`, or `Local files`). Duplicate names (case-insensitive, against the importing Mac's existing profiles and earlier profiles in the same file) are renamed with ` (2)`, ` (3)`, … using the base name before the cap; a warning "Renamed to “…” because that name was already used." is added. |
 | `destination` | String | all | `standardAPI`, `webhook`, or `localFile` (`DestinationKind` raw values). Defaults to `standardAPI` when omitted in a hand-written file. Unknown values reject that profile ("unknown destination “…”."). |
-| `environment` | String | API, webhook (ignored by local files UI) | `Standard` or `Experiment` (`EnvironmentKind` raw values, capitalized). Missing or unrecognized values fall back to `Standard` without a warning. |
 | `baseURL` | String? | `standardAPI` only | Export sets it only for API profiles (`null`/omitted otherwise). Required, trimmed, and must be an `http` or `https` URL with a host; otherwise the profile is rejected ("the server URL is missing or isn't an http(s) address."). |
 | `apiPrefix` | String? | `standardAPI` only | Export sets it only for API profiles. Defaults to `/api` when omitted; trimmed. |
 | `webURL` | String? | `standardAPI` only | Export sets it only for API profiles (omitted when nil). Optional; if non-empty and not a valid `http(s)` URL it is ignored with "Ignored an invalid web URL." |
@@ -47,9 +46,9 @@ Every field and the destination kinds that use it:
 | `statusMapping` | `[String: String]` | all | Canonical status → destination label. Only the five canonical keys are kept; values are trimmed, blank values ignored, labels truncated to 60 characters. Unknown keys are ignored. Missing/empty means canonical labels. See [Status mapping](#status-mapping). |
 | `customFields` | `[CustomFieldDef]` | all | Flat fields, sanitized on import to at most 3. See [Custom fields](#custom-fields). |
 
-Optional fields that are `nil` are omitted from exported JSON (Swift's synthesized `encodeIfPresent`). Non-optional fields (`name`, `destination`, `environment`, `auth`, `headers`, `statusMapping`, `customFields`) are always present, including empty arrays and `{}`.
+Optional fields that are `nil` are omitted from exported JSON (Swift's synthesized `encodeIfPresent`). Non-optional fields (`name`, `destination`, `auth`, `headers`, `statusMapping`, `customFields`) are always present, including empty arrays and `{}`.
 
-A hand-written profile can omit nearly everything: `SharedProfile`'s decoder supplies defaults for missing keys (`name` `""`, `destination` `standardAPI`, `environment` `Standard`, `auth` bearer, empty headers/status mapping/custom fields). If the JSON cannot be decoded into the envelope/profile shape at all, the whole file is treated as not a profile file.
+A hand-written profile can omit nearly everything: `SharedProfile`'s decoder supplies defaults for missing keys (`name` `""`, `destination` `standardAPI`, `auth` bearer, empty headers/status mapping/custom fields). If the JSON cannot be decoded into the envelope/profile shape at all, the whole file is treated as not a profile file.
 
 ## Authentication
 
@@ -125,7 +124,7 @@ This is a name-based heuristic with known limits:
 | `fileNameTemplate` | `{{date}}` | File name template (without extension); supports `{{date}}`. |
 | `groupByProject` | `true` | Boolean. |
 
-For local-file profiles import clears `customHeaders` and the blanked-header list, and forces `authMode = .none`. `environment` is exported as stored but not used by the local-files UI.
+For local-file profiles import clears `customHeaders` and the blanked-header list, and forces `authMode = .none`.
 
 ## Status mapping
 
@@ -211,7 +210,7 @@ Empty values for sensitive headers are reported separately as `blankedHeaders` (
 The confirmation sheet (`Views/Destinations/ProfileImportSheet.swift`) is the trust boundary. It shows:
 
 - the notice: "Only import files from people you trust. These profiles will send your tasks to the addresses shown.";
-- one flat card per accepted profile, using `ProfileImportSummary`: name, destination kind, environment label when `Experiment`, where it sends (server host/port from `baseURL`; webhook host plus read host or "write-only"; local folder path — never query strings, paths, or user info from URLs), auth mode display name, custom header **names** (never values), custom-field labels, status-mapping summary, warnings, "You'll add your own credential after importing" when a credential is required, and "Needs a value: <names>" for blanked sensitive headers;
+- one flat card per accepted profile, using `ProfileImportSummary`: name, destination kind, where it sends (server host/port from `baseURL`; webhook host plus read host or "write-only"; local folder path — never query strings, paths, or user info from URLs), auth mode display name, custom header **names** (never values), custom-field labels, status-mapping summary, warnings, "You'll add your own credential after importing" when a credential is required, and "Needs a value: <names>" for blanked sensitive headers;
 - a per-profile include checkbox (default on);
 - a collapsed **Skipped (N)** section with rejection reasons;
 - **Cancel** and **Import N Profiles** (singular "Import 1 Profile" when one is selected; disabled when none are selected).
@@ -261,7 +260,6 @@ Exported files contain no internal identifiers of any kind: no profile IDs and n
         }
       ],
       "destination" : "standardAPI",
-      "environment" : "Standard",
       "headers" : [
         {
           "enabled" : true,
@@ -311,7 +309,6 @@ The `Authorization` header value was blanked on export; `X-Org` is non-sensitive
         }
       ],
       "destination" : "webhook",
-      "environment" : "Standard",
       "headers" : [
 
       ],
@@ -361,7 +358,6 @@ The `Authorization` header value was blanked on export; `X-Org` is non-sensitive
 
       ],
       "destination" : "localFile",
-      "environment" : "Standard",
       "headers" : [
 
       ],
@@ -397,6 +393,8 @@ The `Authorization` header value was blanked on export; `X-Org` is non-sensitive
 - For JSON webhook templates, write tokens unquoted (`{{task}}`), because tokens expand to complete JSON string literals.
 - Stick to example hosts such as `tasks.example.com` and `hooks.example.com` in docs or shared samples; never put real credentials, tokens, or private hostnames in a profile file meant to be shared.
 - Saved file extension: `.dailylog` (the panels also allow `.json`).
+
+Files written by older versions may contain a legacy `environment` field; it is ignored on import and never written.
 
 ## Security notes
 

@@ -52,24 +52,6 @@ struct HairlineDivider: View {
     }
 }
 
-/// Experimental environment marker, rendered only for `.experiment`.
-struct EnvironmentLabel: View {
-    let kind: EnvironmentKind
-
-    @ViewBuilder
-    var body: some View {
-        if kind == .experiment {
-            Text("EXPERIMENT")
-                .font(.system(size: 10, weight: .semibold))
-                .tracking(0.9)
-                .foregroundStyle(GalleryTheme.accentText)
-                .lineLimit(1)
-                .fixedSize()
-                .help("Experiment API environment")
-        }
-    }
-}
-
 // MARK: - Task status
 
 extension TaskStatus {

@@ -25,7 +25,6 @@ struct ConnectionSetupView: View {
     // Setup form state
     @State private var draftProfileID = UUID()
     @State private var profileName = "Primary"
-    @State private var environmentKind: EnvironmentKind = .standard
     @State private var baseURL = ""
     @State private var authChoice: AuthChoice = .bearer
     @State private var headerName = "X-API-Key"
@@ -146,10 +145,6 @@ struct ConnectionSetupView: View {
                     .font(.system(size: 11))
                     .foregroundStyle(GalleryTheme.mutedInk)
             }
-            Spacer(minLength: 8)
-            if destinationKind != .localFile {
-                EnvironmentLabel(kind: environmentKind)
-            }
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 14)
@@ -186,8 +181,6 @@ struct ConnectionSetupView: View {
 
             profileNameField
 
-            environmentRow
-
             VStack(alignment: .leading, spacing: 4) {
                 fieldLabel("Base URL")
                 TextField("https://your-server.example.com", text: $baseURL)
@@ -212,26 +205,10 @@ struct ConnectionSetupView: View {
         }
     }
 
-    private var environmentRow: some View {
-        HStack(alignment: .center, spacing: 12) {
-            fieldLabel("Environment")
-            Spacer(minLength: 8)
-            Picker("Environment", selection: environmentBinding) {
-                ForEach(EnvironmentKind.allCases) { kind in
-                    Text(kind.rawValue).tag(kind)
-                }
-            }
-            .labelsHidden()
-            .pickerStyle(.segmented)
-            .frame(width: 186)
-        }
-    }
-
     private var webhookProfileSection: some View {
         VStack(alignment: .leading, spacing: 14) {
             sectionLabel("Profile")
             profileNameField
-            environmentRow
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 14)
@@ -400,7 +377,7 @@ struct ConnectionSetupView: View {
                         .font(.system(size: 9, weight: .bold))
                         .foregroundStyle(GalleryTheme.mutedInk)
                         .rotationEffect(.degrees(showAdvanced ? 90 : 0))
-                    Text("Advanced & Experiment Options")
+                    Text("Advanced Options")
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(GalleryTheme.ink)
                     Spacer(minLength: 0)
@@ -627,13 +604,12 @@ struct ConnectionSetupView: View {
         let trimmedWeb = webURL.trimmingCharacters(in: .whitespacesAndNewlines)
         var profile = ServerProfile(
             id: draftProfileID,
-            name: trimmedName.isEmpty ? (environmentKind == .experiment ? "Experiment" : "Primary") : trimmedName,
+            name: trimmedName.isEmpty ? "Primary" : trimmedName,
             baseURL: trimmedBaseURL,
             apiPrefix: trimmedAPI,
             webURL: trimmedWeb.isEmpty ? nil : trimmedWeb,
             authMode: builtAuthMode,
-            customHeaders: resolvedCustomHeaders,
-            environmentKind: environmentKind
+            customHeaders: resolvedCustomHeaders
         )
         profile.destinationKind = destinationKind
         profile.webhook = webhookConfig
@@ -689,9 +665,6 @@ struct ConnectionSetupView: View {
                 if newValue != .localFile {
                     previousAuthMode = nil
                 }
-                if !DestinationFormLogic.usesEnvironmentKind(newValue) {
-                    environmentKind = .standard
-                }
                 if !DestinationFormLogic.usesWebURL(newValue) {
                     webURL = ""
                 }
@@ -720,20 +693,6 @@ struct ConnectionSetupView: View {
         }
     }
 
-    private var environmentBinding: Binding<EnvironmentKind> {
-        Binding(
-            get: { environmentKind },
-            set: { newValue in
-                let currentAuto = environmentKind == .experiment ? "Experiment" : "Primary"
-                let trimmedName = profileName.trimmingCharacters(in: .whitespacesAndNewlines)
-                if trimmedName.isEmpty || trimmedName == currentAuto {
-                    profileName = newValue == .experiment ? "Experiment" : "Primary"
-                }
-                environmentKind = newValue
-            }
-        )
-    }
-
     // MARK: - Actions
 
     private func seedFromActiveProfile() {
@@ -742,7 +701,6 @@ struct ConnectionSetupView: View {
         } else {
             draftProfileID = UUID()
             profileName = "Primary"
-            environmentKind = .standard
             baseURL = ""
             apiPrefix = "/api"
             webURL = ""
@@ -765,7 +723,6 @@ struct ConnectionSetupView: View {
         draftProfileID = profile.id
         let trimmedName = profile.name.trimmingCharacters(in: .whitespacesAndNewlines)
         profileName = trimmedName.isEmpty ? "Primary" : profile.name
-        environmentKind = profile.environmentKind
         baseURL = profile.baseURL
         apiPrefix = profile.apiPrefix
         webURL = profile.webURL ?? ""

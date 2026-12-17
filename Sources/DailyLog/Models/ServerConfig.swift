@@ -1,12 +1,5 @@
 import Foundation
 
-enum EnvironmentKind: String, Codable, CaseIterable, Identifiable, Sendable {
-    case standard = "Standard"
-    case experiment = "Experiment"
-
-    var id: String { rawValue }
-}
-
 enum AuthMode: Codable, Hashable, Sendable {
     case bearer
     case apiKey(header: String, prefix: String)
@@ -96,7 +89,6 @@ struct ServerProfile: Codable, Identifiable, Hashable, Sendable {
     var webURL: String? = nil
     var authMode: AuthMode = .bearer
     var customHeaders: [CustomHeader] = []
-    var environmentKind: EnvironmentKind = .standard
     var destinationKind: DestinationKind = .standardAPI
     var webhook = WebhookConfig()
     var localFile = LocalFileConfig()
@@ -151,7 +143,7 @@ struct ServerProfile: Codable, Identifiable, Hashable, Sendable {
 
 extension ServerProfile {
     private enum CodingKeys: String, CodingKey {
-        case id, name, baseURL, apiPrefix, webURL, authMode, customHeaders, environmentKind
+        case id, name, baseURL, apiPrefix, webURL, authMode, customHeaders
         case destinationKind, webhook, localFile, statusMapping, customFields
     }
 
@@ -166,7 +158,6 @@ extension ServerProfile {
             webURL: try c.decodeIfPresent(String.self, forKey: .webURL),
             authMode: try c.decodeIfPresent(AuthMode.self, forKey: .authMode) ?? .bearer,
             customHeaders: try c.decodeIfPresent([CustomHeader].self, forKey: .customHeaders) ?? [],
-            environmentKind: try c.decodeIfPresent(EnvironmentKind.self, forKey: .environmentKind) ?? .standard,
             destinationKind: try c.decodeIfPresent(DestinationKind.self, forKey: .destinationKind) ?? .standardAPI,
             webhook: try c.decodeIfPresent(WebhookConfig.self, forKey: .webhook) ?? WebhookConfig(),
             localFile: try c.decodeIfPresent(LocalFileConfig.self, forKey: .localFile) ?? LocalFileConfig(),
@@ -188,8 +179,7 @@ enum ServerConfigDefaults {
             apiPrefix: nonEmpty(info["DailyLogDefaultAPIPrefix"] as? String) ?? "/api",
             webURL: nonEmpty(info["DailyLogDefaultWebURL"] as? String),
             authMode: authMode(from: info),
-            customHeaders: [],
-            environmentKind: .standard
+            customHeaders: []
         )
         return profile.isValidURL ? profile : nil
     }

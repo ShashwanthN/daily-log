@@ -69,7 +69,6 @@ struct SharedCustomField: Codable, Equatable {
 struct SharedProfile: Codable, Equatable {
     var name: String
     var destination: String
-    var environment: String
     var baseURL: String?
     var apiPrefix: String?
     var webURL: String?
@@ -197,7 +196,6 @@ enum ProfileExchange {
         return SharedProfile(
             name: profile.name,
             destination: profile.destinationKind.rawValue,
-            environment: profile.environmentKind.rawValue,
             baseURL: usesServer ? profile.baseURL : nil,
             apiPrefix: usesServer ? profile.apiPrefix : nil,
             webURL: usesServer ? profile.webURL : nil,
@@ -275,7 +273,6 @@ enum ProfileExchange {
         var profile = ServerProfile(name: "", baseURL: "")
         profile.id = makeID()
         profile.destinationKind = kind
-        profile.environmentKind = EnvironmentKind(rawValue: shared.environment) ?? .standard
 
         // Name, made unique against existing and earlier-imported profiles.
         var name = String(shared.name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxNameLength))
@@ -418,7 +415,7 @@ extension SharedHeader {
 
 extension SharedProfile {
     private enum CodingKeys: String, CodingKey {
-        case name, destination, environment, baseURL, apiPrefix, webURL, auth, headers
+        case name, destination, baseURL, apiPrefix, webURL, auth, headers
         case webhook, localFile, statusMapping, customFields
     }
     init(from decoder: Decoder) throws {
@@ -426,7 +423,6 @@ extension SharedProfile {
         self.init(
             name: try c.decodeIfPresent(String.self, forKey: .name) ?? "",
             destination: try c.decodeIfPresent(String.self, forKey: .destination) ?? DestinationKind.standardAPI.rawValue,
-            environment: try c.decodeIfPresent(String.self, forKey: .environment) ?? EnvironmentKind.standard.rawValue,
             baseURL: try c.decodeIfPresent(String.self, forKey: .baseURL),
             apiPrefix: try c.decodeIfPresent(String.self, forKey: .apiPrefix),
             webURL: try c.decodeIfPresent(String.self, forKey: .webURL),

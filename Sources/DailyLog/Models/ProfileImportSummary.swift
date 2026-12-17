@@ -4,7 +4,6 @@ import Foundation
 struct ProfileImportSummary: Equatable {
     var name: String
     var destinationKind: DestinationKind
-    var environmentKind: EnvironmentKind
     var destination: String
     var auth: String
     var headerNames: [String]
@@ -19,7 +18,6 @@ struct ProfileImportSummary: Equatable {
         let trimmedName = profile.name.trimmingCharacters(in: .whitespacesAndNewlines)
         name = trimmedName.isEmpty ? "Untitled" : trimmedName
         destinationKind = profile.destinationKind
-        environmentKind = profile.environmentKind
         destination = Self.destinationLine(for: profile)
         auth = profile.authMode.displayName
         headerNames = profile.customHeaders.map(\.name)

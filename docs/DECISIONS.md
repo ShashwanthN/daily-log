@@ -34,7 +34,7 @@ A running record of the choices behind Daily Log, why they were made, and what t
 
 ## D-003 — Reuse the website session cookie, stored in Keychain
 
-**Status:** **Superseded** by [D-017](#d-017--multi-profile-server-config-pluggable-auth-and-experiment-api-support)
+**Status:** **Superseded** by [D-017](#d-017--multi-profile-server-config-and-pluggable-auth)
 
 **Context:** The original single-server deployment authenticated with a browser session cookie. Building a separate login flow was unnecessary for a personal tool.
 
@@ -175,7 +175,7 @@ Details: [SESSION-SOURCES.md](SESSION-SOURCES.md).
 
 ## D-014 — Hardcoded API base URL
 
-**Status:** **Superseded** by [D-017](#d-017--multi-profile-server-config-pluggable-auth-and-experiment-api-support)
+**Status:** **Superseded** by [D-017](#d-017--multi-profile-server-config-and-pluggable-auth)
 
 **Context:** There was exactly one deployment of the task log site initially.
 
@@ -215,22 +215,22 @@ Observed behavior: a new folder with no existing Daily Log project (e.g. a CLI p
 
 ---
 
-## D-017 — Multi-profile server config, pluggable auth, and experiment API support
+## D-017 — Multi-profile server config and pluggable auth
 
 **Status:** Accepted
 
-**Context:** The app originally targeted a single hardcoded deployment with one browser-cookie auth path and a 30-day client-side expiry assumption (D-003, D-014). Users need to point it at other self-hosted or hosted Daily Log servers, authenticate with bearer tokens, API key headers, session cookies, or no auth, and target experimental backends — including local or LAN servers — without rebuilding.
+**Context:** The app originally targeted a single hardcoded deployment with one browser-cookie auth path and a 30-day client-side expiry assumption (D-003, D-014). Users need to point it at other self-hosted or hosted Daily Log servers, authenticate with bearer tokens, API key headers, session cookies, or no auth, and target other backends — including local or LAN servers — without rebuilding.
 
 **Decision:**
-- `Models/ServerConfig.swift` defines `ServerProfile` with `name`, `baseURL`, `apiPrefix` (default `/api`), optional `webURL`, `authMode`, `customHeaders`, and `environmentKind` (`.standard` or `.experiment`).
+- `Models/ServerConfig.swift` defines `ServerProfile` with `name`, `baseURL`, `apiPrefix` (default `/api`), optional `webURL`, `authMode`, and `customHeaders`.
 - `AuthMode` is one of `.bearer`, `.apiKey(header:prefix:)`, `.cookie(name:sendOrigin:)`, or `.none`. For Daily Log API profiles, `APIClient` applies the active profile's base URL, API prefix, auth mode, and custom headers to every request; webhook profiles reuse `APIClient.applyAuth` for their auth mode and custom headers. Optional `webURL` drives the footer "Open Web" link when present.
 - **Updated by D-020:** `ServerProfile` also carries `destinationKind`, `webhook`, `localFile`, `statusMapping`, and `customFields`. The server URL/API prefix/`webURL` fields apply only to profiles whose destination is Daily Log API; webhook profiles use configured webhook/read URLs, and Local files profiles use a local folder and no server or credential. Old profiles decode as Daily Log API profiles.
 - Non-secret profile definitions persist in `UserDefaults`. Credentials live in Keychain under service `Bundle.main.bundleIdentifier` (`app.dailylog.mac` by default) and account `profile.<profileUUID>`.
 - Auth expiration is server-driven: a `401` marks the session expired and prompts re-authentication. There is no client-side 30-day session lifetime heuristic.
-- Local experiment servers over `http://localhost:*` / LAN are permitted by `NSAllowsLocalNetworking` in `Resources/Info.plist`; remote servers remain HTTPS.
+- Local servers over `http://localhost:*` / LAN are permitted by `NSAllowsLocalNetworking` in `Resources/Info.plist`; remote servers remain HTTPS.
 - Dedicated setup window (`ConnectionSetupView`) collects profile name, environment, Server URL, Auth Mode, optional API prefix / custom headers, and offers **Test Connection**; profiles can be managed and switched later in Settings → Connections or the popover footer.
 
-**Consequences:** Users can add, test, and switch server profiles and work against any compatible backend. Existing single-cookie users configure the cookie auth mode once. Server configuration is now user-provided state instead of a constant, and `APIClient` builds headers per profile instead of hardcoding one cookie/origin. Experiment backends may differ in API prefix/headers and can run locally over HTTP during development. Supersedes D-003 and D-014.
+**Consequences:** Users can add, test, and switch server profiles and work against any compatible backend. Existing single-cookie users configure the cookie auth mode once. Server configuration is now user-provided state instead of a constant, and `APIClient` builds headers per profile instead of hardcoding one cookie/origin. Other backends may differ in API prefix/headers and can run locally over HTTP during development. Supersedes D-003 and D-014.
 
 ---
 
@@ -368,3 +368,19 @@ Custom fields flow through the on-device extraction schema and prompt in `Organi
 - Importing cannot activate, send, or write Keychain without confirmation; no auto-connect happens, and no network request is made during preview/import.
 
 **Open:** Registering the `.dailylog` document type in `Info.plist` for double-click/Open With; a `dailylog://` import link; managed/MDM default profiles; signed profile files.
+
+---
+
+## D-026 — Remove the Experiment environment marker
+
+**Status:** Accepted
+
+**Context:** `ServerProfile.environmentKind` (`.standard` / `.experiment`) marked a profile as an experimental backend with a flask menu bar icon, an `EXPERIMENT` label, an Environment picker, and a `+ Experiment` preset. It added UI and file-format surface without changing behavior: `apiPrefix`, `customHeaders` and auth modes already cover any backend, and the marker was specific to one deployment's workflow.
+
+**Decision:** Remove `EnvironmentKind`, the `environmentKind` profile field, the `EnvironmentLabel` view, the Environment pickers in Setup and Settings, the `+ Experiment` preset and the flask icon. Profiles are identified by name and destination kind only. The `environment` key is no longer written to `.dailylog` files.
+
+**Consequences:**
+- Older saved profiles that contain `environmentKind`, and older `.dailylog` files that contain `environment`, still load: the unknown key is ignored (covered by tests) and the value is dropped on the next save.
+- The menu bar icon no longer varies by profile; it only reflects whether setup is needed and whether today has tasks.
+- Profile names are the only way to distinguish a production profile from a test one.
+

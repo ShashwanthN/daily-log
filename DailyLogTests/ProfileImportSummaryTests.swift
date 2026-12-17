@@ -19,7 +19,6 @@ struct ProfileImportSummaryTests {
                 CustomHeader(name: "X-Api-Key", value: "s3cret"),
                 CustomHeader(name: "Authorization", value: "Bearer abc"),
             ],
-            environmentKind: .experiment,
             statusMapping: StatusMapping(labels: ["Completed": "Done", "In Progress": "Doing", "Blocked": "  "]),
             customFields: [
                 CustomFieldDef(key: "category", label: "Category", options: ["a", "b"]),
@@ -34,7 +33,6 @@ struct ProfileImportSummaryTests {
         #expect(summary.name == "Acme Prod")
         #expect(summary.destinationKind == .standardAPI)
         #expect(summary.kindLabel == "Daily Log API")
-        #expect(summary.environmentKind == .experiment)
         #expect(summary.destination == "Sends to tasks.example.com")
         #expect(summary.auth == "API key (X-API-Key: Bearer)")
         #expect(summary.headerNames == ["X-Org", "X-Api-Key", "Authorization"])

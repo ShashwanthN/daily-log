@@ -84,11 +84,6 @@ struct MenuContent: View {
                 store.shiftDay(1)
             }
 
-            if store.activeProfile?.environmentKind == .experiment {
-                EnvironmentLabel(kind: .experiment)
-                    .padding(.leading, 5)
-            }
-
             Spacer(minLength: 6)
 
             if store.isLoading {
@@ -430,9 +425,9 @@ struct MenuContent: View {
                         Task { await store.selectProfile(profile.id) }
                     } label: {
                         if profile.id == store.activeProfileID {
-                            Label("\(profile.name) · \(profile.environmentKind.rawValue)", systemImage: "checkmark")
+                            Label(profile.name, systemImage: "checkmark")
                         } else {
-                            Text("\(profile.name) · \(profile.environmentKind.rawValue)")
+                            Text(profile.name)
                         }
                     }
                 }

@@ -90,4 +90,19 @@ struct ServerConfigTests {
         #expect(secondKey == "profile.22222222-2222-2222-2222-222222222222")
         #expect(firstKey != secondKey)
     }
+
+    @Test("profiles saved by an older version, including a removed environment field, still decode")
+    func legacySavedProfileDecodes() throws {
+        let json = """
+        [{"id":"BBA00B99-503D-4A50-8FC3-F19FEC139D0A","name":"Primary","baseURL":"https://tasks.example.com",
+          "apiPrefix":"/api","authMode":{"bearer":{}},"customHeaders":[],"environmentKind":"Experiment"}]
+        """
+        let profiles = try JSONDecoder().decode([ServerProfile].self, from: Data(json.utf8))
+        #expect(profiles.count == 1)
+        #expect(profiles[0].name == "Primary")
+        #expect(profiles[0].destinationKind == .standardAPI)
+        #expect(profiles[0].authMode == .bearer)
+        let reencoded = String(decoding: try JSONEncoder().encode(profiles), as: UTF8.self)
+        #expect(!reencoded.contains("environmentKind"))
+    }
 }

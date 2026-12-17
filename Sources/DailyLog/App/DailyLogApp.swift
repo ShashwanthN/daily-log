@@ -30,9 +30,6 @@ struct DailyLogApp: App {
 
     private var icon: String {
         if store.needsSession { return "exclamationmark.circle" }
-        if store.activeProfile?.environmentKind == .experiment {
-            return store.todayLogged ? "flask.fill" : "flask"
-        }
         return store.todayLogged ? "cup.and.saucer.fill" : "cup.and.saucer"
     }
 }

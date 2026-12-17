@@ -89,9 +89,6 @@ struct ProfileImportSheet: View {
                             .lineLimit(1)
                             .fixedSize()
                     }
-                    if summary.destinationKind != .localFile {
-                        EnvironmentLabel(kind: summary.environmentKind)
-                    }
                 }
 
                 detail("Destination", summary.destination)

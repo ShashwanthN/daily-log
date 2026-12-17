@@ -77,20 +77,20 @@ components:
 
 Daily Log is designed like a museum exhibition checklist resting directly on the macOS desktop: calm warm-stone paper in Light appearance and matte gallery slate in Dark appearance, ruled solely by hairline dividers and clear typographic rank.
 
-The interface rejects nested rounded cards, pastel pill stacks, status dots, emojis, and decorative icon badges. Color appears strictly where state or action demands attention—primary submit actions, live microphone recording, missing-project validation, active `EXPERIMENT` profile markers, and semantic `TaskStatus` text labels.
+The interface rejects nested rounded cards, pastel pill stacks, status dots, emojis, and decorative icon badges. Color appears strictly where state or action demands attention—primary submit actions, live microphone recording, missing-project validation, and semantic `TaskStatus` text labels.
 
 **Key Characteristics:**
 - Monochrome macOS SF Symbols (`mic`, `terminal`, `sparkles`, `gearshape`) in the popover toolbar with subtle hover states and no outer boxes.
 - Flat hairline-separated rows (`HairlineDivider`) replacing boxed card stacks across Today's list, Organize, Digest, Setup, and Settings.
 - Exact `TaskStatus` raw text labels (`Completed`, `In Progress`, `Not Started`, `Tomorrow`, `Blocked`) colored directly via ink color without dots or capsules.
-- Clear separation of duties: the `400 pt` popover owns Today's log and daily capture; dedicated `480 pt` Setup and `520×580` Settings windows own multi-profile and Experiment server configuration.
+- Clear separation of duties: the `400 pt` popover owns Today's log and daily capture; dedicated `480 pt` Setup and `520×580` Settings windows own multi-profile server configuration.
 
 ## Colors
 
 Restrained adaptive palette tuned for all-day legibility under Light and Dark macOS appearances (`GalleryTheme` in `Sources/DailyLog/Views/Components.swift`).
 
 ### Primary & Semantic
-- **Gallery Vermilion** (`#C84B31` Light / `#E06246` Dark; text-safe `#B33F27` Light `accentText`): Primary actions (`Organize`, `Send`, `Save & Connect`, `Review`), live recording mic icon, unassigned project warnings, `In Progress` status text, and `EXPERIMENT` indicator.
+- **Gallery Vermilion** (`#C84B31` Light / `#E06246` Dark; text-safe `#B33F27` Light `accentText`): Primary actions (`Organize`, `Send`, `Save & Connect`, `Review`), live recording mic icon, unassigned project warnings, and `In Progress` status text.
 - **Archival Green** (`#1F7A4C` Light / `#4CA676` Dark): `Completed` status text, completion checkmark, and verified connection status.
 - **Drafting Cobalt** (`#2563EB` Light / `#60A5FA` Dark): `Tomorrow` status text.
 - **Errata Red** (`#B91C1C` Light / `#F87171` Dark): `Blocked` status text and error banners.
@@ -114,13 +114,13 @@ Native macOS `SF Pro Text` carries the entire UI, paired with `SF Mono` (`.monos
 - **Task & Input Body** (`13 pt`, regular): Editable task lines, notes editors, and Settings field values.
 - **Action & Header** (`12 pt`, medium/semibold): Popover day label (`Today`), sub-headers, and primary/secondary text buttons.
 - **Status & Metadata** (`11 pt`, medium): Colored `TaskStatus` labels, helper captions, and footer metadata.
-- **Section Index** (`10 pt`, semibold, `0.8–0.9` tracking, uppercase): Project headings (`MOBILE APP`), Setup/Settings section heads, and `EXPERIMENT`.
+- **Section Index** (`10 pt`, semibold, `0.8–0.9` tracking, uppercase): Project headings (`MOBILE APP`), and Setup/Settings section heads.
 
 ## Layout
 
-- **Menu Bar Popover (`MenuContent`):** `400 pt` fixed width, single-row header (`‹ Today ›`, optional `EXPERIMENT`, monochrome SF Symbols), flat `AddBar`, optional 1-line digest notice, scrollable `TaskList`, quiet footer.
+- **Menu Bar Popover (`MenuContent`):** `400 pt` fixed width, single-row header (`‹ Today ›`, monochrome SF Symbols), flat `AddBar`, optional 1-line digest notice, scrollable `TaskList`, quiet footer.
 - **Voice Capture Panel (`VoiceCapturePanel`):** `440 pt` floating `NSPanel` (`mic` header, duration + 28-bar hairline waveform while recording with `Cancel` / active `mic.fill`; transitions directly on stop to the editable transcript with `Cancel` / inactive `mic` / send `arrow.up.circle.fill`).
-- **Connection Setup (`ConnectionSetupView`):** `480 pt` dedicated `setup` window for initial server & Experiment configuration.
+- **Connection Setup (`ConnectionSetupView`):** `480 pt` dedicated `setup` window for initial server configuration.
 - **Settings (`SettingsView`):** `520×580` window with underline tab strip (`General`, `Connections`, `Voice & AI`, `Digest`) and aligned `124 pt` label columns.
 
 ## Elevation & Depth
@@ -146,7 +146,7 @@ Surfaces are **flat with hairline separation**. Do not use drop shadows, glowing
 ### Do:
 - **Do** preserve exact `TaskStatus` strings (`Not Started`, `In Progress`, `Tomorrow`, `Completed`, `Blocked`) and existing workflow terminology.
 - **Do** test both Light (`#F6F5F0`) and Dark (`#17181A`) adaptive colors whenever adjusting views.
-- **Do** keep multi-profile / Experiment server setup inside `ConnectionSetupView` (`setup` window) and `SettingsView`.
+- **Do** keep multi-profile server setup inside `ConnectionSetupView` (`setup` window) and `SettingsView`.
 
 ### Don't:
 - **Don't** wrap task groups, draft rows, or settings rows inside rounded card containers.
