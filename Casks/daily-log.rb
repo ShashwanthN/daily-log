@@ -1,16 +1,17 @@
 # Homebrew Cask for Daily Log.
 #
-# Release builds are Developer ID signed, hardened-runtime enabled, and
-# notarized + stapled, so macOS opens them without any quarantine workaround.
-# If you install an unsigned/ad-hoc local build instead, use
-#   ./scripts/install.sh --dmg build/Daily-Log-<version>.dmg --unsigned
-# or clear the quarantine manually:
+# Releases are Developer ID signed and notarized only when signing credentials
+# are configured for the release workflow. The v1.0.0 release is ad-hoc signed
+# and not notarized, so macOS may block the first launch. Right-click -> Open,
+# or clear the quarantine attribute:
 #   xattr -dr com.apple.quarantine "/Applications/Daily Log.app"
+# Local unsigned builds can be installed with
+#   ./scripts/install.sh --dmg build/Daily-Log-<version>.dmg --unsigned
 #
 # Update version and sha256 from build/Daily-Log-<version>.dmg.sha256 on release.
 cask "daily-log" do
   version "1.0.0"
-  sha256 "REPLACE_WITH_SHA256_OF_RELEASE_DMG"
+  sha256 "0d7ea7fce5f9ac81d1e94665ac17093bbf28a7843f08397ff75034d12763cbd7"
 
   url "https://github.com/ShashwanthN/daily-log/releases/download/v#{version}/Daily-Log-#{version}.dmg",
       verified: "github.com/ShashwanthN/daily-log/"
